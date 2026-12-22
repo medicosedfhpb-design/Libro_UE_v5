@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Libro de Urgencias — Hospital Juana Ross de Peñablanca (SSVQ)</title>
+  <meta name="claude:search" content="Libro de Urgencias por turno. Lee una planilla Excel en el navegador y arma el acta de cada turno con traslados, hospitalizados, fallecidos y casos por revisar. Permite anotar jefe de turno, condición y observaciones, y exportar a Word o imprimir." />
 
   <!-- Tipografía clínica limpia Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -232,12 +233,12 @@
             id="btnOpenHolidays"
             type="button"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-100 text-xs font-medium transition-colors"
-            title="Gestionar feriados legales de Chile"
+            title="Feriados y duración de los turnos de sábado"
           >
             <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
             </svg>
-            <span>Feriados CL</span>
+            <span>Configuración</span>
           </button>
         </div>
       </div>
@@ -302,8 +303,8 @@
             <p class="text-slate-600 leading-relaxed">Un cierre el 25/11 a las 02:15 hrs queda automáticamente en el <strong>Turno Nocturno del 24/11</strong>.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-            <p class="font-bold text-ssvq-800 mb-1">2. Calendario Chile 2024–2028</p>
-            <p class="text-slate-600 leading-relaxed">Ajusta automáticamente horarios de Lun–Jue, Viernes (16:00), Sábados 12h, Domingos y Feriados.</p>
+            <p class="font-bold text-ssvq-800 mb-1">2. Calendario Chile 2018–2028</p>
+            <p class="text-slate-600 leading-relaxed">Ajusta automáticamente horarios de Lun–Jue, Viernes (16:00), Sábados (12 o 24 h), Domingos y Feriados.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
             <p class="font-bold text-ssvq-800 mb-1">3. Edita y exporta sin perder nada</p>
@@ -584,6 +585,10 @@
               <input id="kwDomicilio" type="text" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
             </div>
             <div>
+              <label for="kwAbandonos" class="block text-xs font-semibold text-orange-900 mb-1">Abandono / atención interrumpida (en Destino, Condición o tipo de cierre)</label>
+              <input id="kwAbandonos" type="text" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
+            </div>
+            <div>
               <label for="kwRevisar" class="block text-xs font-semibold text-violet-900 mb-1">Revisar (palabras clave en Indicaciones de alta — Col AU)</label>
               <input id="kwRevisar" type="text" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white" />
             </div>
@@ -599,13 +604,13 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: FERIADOS DE CHILE (2024–2028) ==================== -->
+  <!-- ==================== MODAL: FERIADOS DE CHILE (2018–2028) ==================== -->
   <div id="holidaysModal" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/50 backdrop-blur-[1px]">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h3 class="text-sm sm:text-base font-bold text-slate-900">Calendario de Feriados de Chile (2024–2028)</h3>
-          <p class="text-xs text-slate-500">Define turnos continuos 09:00–08:00 / 09:00–09:00 y feriados regionales o elecciones</p>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Configuración de turnos</h3>
+          <p class="text-xs text-slate-600">Los cambios se aplican al instante y se guardan en este navegador.</p>
         </div>
         <button id="btnCloseHolidays" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -615,32 +620,51 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50">
-        <!-- Switch sábado feriado -->
-        <label class="flex items-start gap-2.5 bg-white p-3.5 rounded-xl border border-slate-200 cursor-pointer">
-          <input id="chkSatHoliday12h" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
-          <span class="text-xs text-slate-700 leading-snug">
-            <strong class="text-slate-900">Dividir sábados feriados en 2 turnos de 12h</strong> (09:00–21:00 y 21:00–09:00). Si está desactivado, operan como turno continuo de 24h (09:00–09:00).
-          </span>
-        </label>
-
-        <!-- Agregar feriado personalizado -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
-          <p class="text-xs font-bold text-slate-700">Agregar feriado personalizado (se guarda en este navegador):</p>
+        <!-- Un día: feriado sí o no -->
+        <section class="bg-white p-4 rounded-xl border border-slate-200 space-y-2.5">
+          <h4 class="text-sm font-bold text-slate-900">¿Este día es feriado?</h4>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="newHolidayDate" type="date" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <input id="newHolidayName" type="text" placeholder="Ej: Elecciones / Feriado regional" class="flex-1 text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
-            <button id="btnAddHoliday" type="button" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shrink-0">
-              + Agregar
-            </button>
+            <input id="newHolidayDate" type="date" aria-label="Día" class="text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <input id="newHolidayName" type="text" aria-label="Motivo del feriado" placeholder="Motivo (opcional). Ej: Elecciones" class="flex-1 min-w-0 text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            <button id="btnToggleHoliday" type="button" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shrink-0"></button>
           </div>
-        </div>
+          <p id="holidayDayStatus" class="text-xs text-slate-700" aria-live="polite"></p>
+        </section>
+
+        <!-- Sábados de 12 o 24 h -->
+        <fieldset class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-sm text-slate-800">
+          <legend class="sr-only">Turnos de sábado</legend>
+          <h4 class="text-sm font-bold text-slate-900">Turnos de sábado</h4>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="satMode" value="12h" class="h-4 w-4" /> Dos turnos de 12 h (09:00–21:00 y 21:00–09:00)
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="satMode" value="24h" class="h-4 w-4" /> Un turno de 24 h (09:00–09:00)
+          </label>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input type="radio" name="satMode" value="24h_hasta" class="h-4 w-4" /> 24 h solo hasta esta fecha; después, 12 h:
+            </label>
+            <input id="sat24Until" type="date" aria-label="Último día con sábados de 24 h" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          </div>
+          <label class="flex items-start gap-2.5 pt-2 border-t border-slate-100 cursor-pointer text-xs text-slate-700">
+            <input id="chkSatHoliday12h" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300" />
+            <span>Dividir también los <strong>sábados feriados</strong> en dos turnos de 12 h. Sin marcar, son de 24 h.</span>
+          </label>
+        </fieldset>
 
         <!-- Lista por año -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <label for="holidayYearSelect" class="text-xs font-bold text-slate-700">Año:</label>
+              <label for="holidayYearSelect" class="text-xs font-bold text-slate-700">Feriados del año:</label>
               <select id="holidayYearSelect" class="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1 bg-white text-slate-800">
+                <option value="2018">2018</option>
+                <option value="2019">2019</option>
+                <option value="2020">2020</option>
+                <option value="2021">2021</option>
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
                 <option value="2024">2024</option>
                 <option value="2025">2025</option>
                 <option value="2026" selected>2026</option>
@@ -691,7 +715,7 @@
       'use strict';
 
       /* =========================================================================
-       * 1. CONSTANTES, FERIADOS CHILE 2024–2028 Y DEFINICIÓN DE COLUMNAS
+       * 1. CONSTANTES, FERIADOS CHILE 2018–2028 Y DEFINICIÓN DE COLUMNAS
        * ========================================================================= */
       const STORAGE_KEYS = {
         CONFIG: 'hjrp_libro_urgencias_config_v3',
@@ -707,8 +731,112 @@
       ];
       const MONTH_SHORT_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-      // Feriados oficiales de Chile 2024–2028
+      // Feriados oficiales de Chile 2018–2028
       const DEFAULT_CHILE_HOLIDAYS = {
+        // 2018
+        '2018-01-01': 'Año Nuevo',
+        '2018-03-30': 'Viernes Santo',
+        '2018-03-31': 'Sábado Santo',
+        '2018-05-01': 'Día Nacional del Trabajo',
+        '2018-05-21': 'Día de las Glorias Navales',
+        '2018-07-02': 'San Pedro y San Pablo',
+        '2018-07-16': 'Virgen del Carmen',
+        '2018-08-15': 'Asunción de la Virgen',
+        '2018-09-17': 'Fiestas Patrias',
+        '2018-09-18': 'Día de la Independencia',
+        '2018-09-19': 'Día de las Glorias del Ejército',
+        '2018-10-15': 'Día del Encuentro de dos Mundos',
+        '2018-11-01': 'Día de Todos los Santos',
+        '2018-11-02': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2018-12-08': 'La Inmaculada Concepción',
+        '2018-12-25': 'Navidad',
+        // 2019
+        '2019-01-01': 'Año Nuevo',
+        '2019-04-19': 'Viernes Santo',
+        '2019-04-20': 'Sábado Santo',
+        '2019-05-01': 'Día Nacional del Trabajo',
+        '2019-05-21': 'Día de las Glorias Navales',
+        '2019-06-29': 'San Pedro y San Pablo',
+        '2019-07-16': 'Virgen del Carmen',
+        '2019-08-15': 'Asunción de la Virgen',
+        '2019-09-18': 'Día de la Independencia',
+        '2019-09-19': 'Día de las Glorias del Ejército',
+        '2019-09-20': 'Fiestas Patrias',
+        '2019-10-12': 'Día del Encuentro de dos Mundos',
+        '2019-10-31': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2019-11-01': 'Día de Todos los Santos',
+        '2019-12-08': 'La Inmaculada Concepción',
+        '2019-12-25': 'Navidad',
+        // 2020
+        '2020-01-01': 'Año Nuevo',
+        '2020-04-10': 'Viernes Santo',
+        '2020-04-11': 'Sábado Santo',
+        '2020-05-01': 'Día Nacional del Trabajo',
+        '2020-05-21': 'Día de las Glorias Navales',
+        '2020-06-29': 'San Pedro y San Pablo',
+        '2020-07-16': 'Virgen del Carmen',
+        '2020-08-15': 'Asunción de la Virgen',
+        '2020-09-18': 'Día de la Independencia',
+        '2020-09-19': 'Día de las Glorias del Ejército',
+        '2020-10-12': 'Día del Encuentro de dos Mundos',
+        '2020-10-31': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2020-11-01': 'Día de Todos los Santos',
+        '2020-12-08': 'La Inmaculada Concepción',
+        '2020-12-25': 'Navidad',
+        // 2021
+        '2021-01-01': 'Año Nuevo',
+        '2021-04-02': 'Viernes Santo',
+        '2021-04-03': 'Sábado Santo',
+        '2021-05-01': 'Día Nacional del Trabajo',
+        '2021-05-21': 'Día de las Glorias Navales',
+        '2021-06-21': 'Día Nacional de los Pueblos Indígenas',
+        '2021-06-28': 'San Pedro y San Pablo',
+        '2021-07-16': 'Virgen del Carmen',
+        '2021-08-15': 'Asunción de la Virgen',
+        '2021-09-17': 'Fiestas Patrias',
+        '2021-09-18': 'Día de la Independencia',
+        '2021-09-19': 'Día de las Glorias del Ejército',
+        '2021-10-11': 'Día del Encuentro de dos Mundos',
+        '2021-10-31': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2021-11-01': 'Día de Todos los Santos',
+        '2021-12-08': 'La Inmaculada Concepción',
+        '2021-12-25': 'Navidad',
+        // 2022
+        '2022-01-01': 'Año Nuevo',
+        '2022-04-15': 'Viernes Santo',
+        '2022-04-16': 'Sábado Santo',
+        '2022-05-01': 'Día Nacional del Trabajo',
+        '2022-05-21': 'Día de las Glorias Navales',
+        '2022-06-21': 'Día Nacional de los Pueblos Indígenas',
+        '2022-06-27': 'San Pedro y San Pablo',
+        '2022-07-16': 'Virgen del Carmen',
+        '2022-08-15': 'Asunción de la Virgen',
+        '2022-09-16': 'Feriado nacional',
+        '2022-09-18': 'Día de la Independencia',
+        '2022-09-19': 'Día de las Glorias del Ejército',
+        '2022-10-10': 'Día del Encuentro de dos Mundos',
+        '2022-10-31': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2022-11-01': 'Día de Todos los Santos',
+        '2022-12-08': 'La Inmaculada Concepción',
+        '2022-12-25': 'Navidad',
+        // 2023
+        '2023-01-01': 'Año Nuevo',
+        '2023-01-02': 'Feriado nacional',
+        '2023-04-07': 'Viernes Santo',
+        '2023-04-08': 'Sábado Santo',
+        '2023-05-01': 'Día Nacional del Trabajo',
+        '2023-05-21': 'Día de las Glorias Navales',
+        '2023-06-21': 'Día Nacional de los Pueblos Indígenas',
+        '2023-06-26': 'San Pedro y San Pablo',
+        '2023-07-16': 'Virgen del Carmen',
+        '2023-08-15': 'Asunción de la Virgen',
+        '2023-09-18': 'Día de la Independencia',
+        '2023-09-19': 'Día de las Glorias del Ejército',
+        '2023-10-09': 'Día del Encuentro de dos Mundos',
+        '2023-10-27': 'Día Nacional de las Iglesias Evangélicas y Protestantes',
+        '2023-11-01': 'Día de Todos los Santos',
+        '2023-12-08': 'La Inmaculada Concepción',
+        '2023-12-25': 'Navidad',
         // 2024
         '2024-01-01': 'Año Nuevo',
         '2024-03-29': 'Viernes Santo',
@@ -836,6 +964,8 @@
         headerRow: 1,
         hasSavedMapping: false,
         saturdayHolidaySplit12h: false,
+        saturdayMode: '12h',      // '12h' | '24h' | '24h_hasta'
+        saturday24hUntil: '',     // último sábado de 24 h (modo '24h_hasta')
         transferFilterMode: 'all', // 'all' | 'exclude_same_shift_return'
         columns: {
           horaAtencion: 5,       // F
@@ -859,6 +989,7 @@
           condicionCierre: 54,   // BC
         },
         keywords: {
+          abandonos: 'atención interrumpida, interrumpida, interrupción de atención, fuga, fugado, fugada, no espera, no esperó, no espera atención, se retira, abandono, abandona',
           traslados: 'derivación hospital servicio de salud, derivación hospital red nacional, otro centro o institución, traslado extra red - compra de servicio, traslado extra red - voluntario',
           hospitalizados: 'hospitalización',
           hospitalizadosExclude: 'domiciliaria, domicilio',
@@ -888,6 +1019,9 @@
         // Índices computados sobre todo el Excel cargado
         shiftMap: new Map(),       // key "YYYY-MM-DD|TIPO" -> ShiftReport
         orderedShiftKeys: [],      // lista cronológica de turnos con datos en el archivo
+        incompleteShifts: [],      // turnos que el archivo trae a medias
+        sinTurnosCompletos: false,
+        mostrarIncompletos: false,
         daySummaryMap: new Map(),  // "YYYY-MM-DD" -> { totalClosures, eventsCount, hasData }
 
         // Turno actualmente enfocado (SIEMPRE UN SOLO TURNO EN PANTALLA)
@@ -943,7 +1077,13 @@
           const raw = localStorage.getItem(STORAGE_KEYS.HOLIDAYS);
           if (!raw) return { ...DEFAULT_CHILE_HOLIDAYS };
           const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : { ...DEFAULT_CHILE_HOLIDAYS };
+          if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_CHILE_HOLIDAYS };
+          // Un calendario guardado antes de incluir 2018–2023 recibe solo esos años
+          const guardados = new Set(Object.keys(parsed).map((k) => k.slice(0, 4)));
+          for (const [iso, nombre] of Object.entries(DEFAULT_CHILE_HOLIDAYS)) {
+            if (iso < '2024' && !guardados.has(iso.slice(0, 4))) parsed[iso] = nombre;
+          }
+          return parsed;
         } catch {
           return { ...DEFAULT_CHILE_HOLIDAYS };
         }
@@ -1413,6 +1553,12 @@
         return `${dateIso}|${type}`;
       }
 
+      function esSabado24h(isoDate) {
+        const { saturdayMode, saturday24hUntil } = state.config;
+        if (saturdayMode === '24h') return true;
+        return saturdayMode === '24h_hasta' && Boolean(saturday24hUntil) && isoDate <= saturday24hUntil;
+      }
+
       function buildShiftsForDate(isoDate) {
         const dt = fromIsoDate(isoDate);
         const dow = dt.getDay(); // 0=Dom .. 6=Sáb
@@ -1420,7 +1566,8 @@
         const holidayName = getHolidayName(isoDate);
         const nextIsInhabil = isInhabil(nextIso);
         const nextEndHour = nextIsInhabil ? 9 : 8;
-        const splitSatHoliday = Boolean(state.config.saturdayHolidaySplit12h);
+        const sabado24h = dow === 6 && esSabado24h(isoDate);
+        const splitSatHoliday = Boolean(state.config.saturdayHolidaySplit12h) && !sabado24h;
 
         // 1. Feriado legal en Chile
         if (holidayName) {
@@ -1492,7 +1639,26 @@
           ];
         }
 
-        // 3. Sábado hábil (12h + 12h)
+        // 3a. Sábado de 24 h (según Configuración). El domingo siempre parte a las 09:00
+        if (sabado24h) {
+          return [
+            {
+              key: makeShiftKey(isoDate, 'continuo'),
+              dateIso: isoDate,
+              dayName: DAY_NAMES_ES[dow],
+              holidayName: null,
+              type: 'continuo',
+              label: 'Turno Continuo Sábado (24h)',
+              pillTitle: 'Turno Continuo (24h)',
+              timeRangeShort: '09:00 – 09:00',
+              crossesMidnight: true,
+              start: makeLocalDateTime(isoDate, 9, 0),
+              end: makeLocalDateTime(nextIso, 9, 0),
+            },
+          ];
+        }
+
+        // 3b. Sábado hábil (12h + 12h)
         if (dow === 6) {
           return [
             {
@@ -2201,6 +2367,7 @@
         state.workbook = wb;
         state.sheetNames = wb.SheetNames;
         state.fileName = fileName;
+        state.mostrarIncompletos = false;
 
         let chosen = wb.SheetNames[0];
         for (const name of wb.SheetNames) {
@@ -2316,6 +2483,39 @@
         return keywords.some((kw) => norm.includes(kw));
       }
 
+      // Palabra completa: "fuga" no debe coincidir dentro de otra palabra
+      function palabrasCompletasRegex(kws) {
+        if (kws.length === 0) return null;
+        const alt = kws.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        return new RegExp(`(^|[^a-z0-9])(${alt})($|[^a-z0-9])`);
+      }
+
+      // Columnas donde puede venir el tipo de cierre. Se omiten textos clínicos y nombres,
+      // para que "abandono de tratamiento" en un diagnóstico no cuente como abandono.
+      function columnasParaAbandono() {
+        const c = state.config.columns;
+        const siempre = [c.destino, c.condicionCierre].filter((i) => i >= 0);
+        const usadas = new Set(Object.values(c));
+        const otras = [];
+        state.headers.forEach((h, i) => {
+          if (usadas.has(i)) return;
+          const n = normalizeText(h);
+          if (/cierre|interrup|abandono/.test(n)) { otras.push(i); return; }
+          if (!n || /diagn|indicac|motivo|anamnesis|consulta|observ|nombre|apellido|profesional|medico|examen|antecedente|tratamiento|direccion|domicilio|alergia|procedimiento/.test(n)) return;
+          otras.push(i);
+        });
+        return [...siempre, ...otras];
+      }
+
+      function buscarAbandono(row, colsCierre, re) {
+        if (!re) return '';
+        for (const i of colsCierre) {
+          const txt = cleanStr(row[i] ?? '');
+          if (txt && txt.length <= 120 && re.test(normalizeText(txt))) return txt;
+        }
+        return '';
+      }
+
       function registerDoctorActivity(map, rawName, type) {
         const key = normalizeText(rawName);
         if (!key) return;
@@ -2334,14 +2534,41 @@
           fallecidos: [],
           revisar: [],
           otros: [],
+          abandonos: [],
+          incompleto: false,
           resolvedReviews: [],
           doctorsMap: {},
           doctors: [],
         };
       }
 
+      // Condición y reclasificación se guardan por paciente + hora de cierre (como hash,
+      // sin RUT ni nombre). Con el número de fila, al subir una planilla actualizada
+      // las anotaciones podían quedar en otro paciente.
+      const idsPorFila = new Map();
+      function reconstruirIdsEstables(rows) {
+        idsPorFila.clear();
+        const vistos = new Map();
+        for (const p of rows) {
+          const base = `${p.patientKey || p.fullName}|${p.closeDt ? p.closeDt.getTime() : ''}|${p.firstAttnDt ? p.firstAttnDt.getTime() : ''}`;
+          let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+          for (let i = 0; i < base.length; i++) {
+            const c = base.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 2654435761);
+            h2 = Math.imul(h2 ^ c, 1597334677);
+          }
+          const id = 'p' + (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
+          const n = vistos.get(id) || 0;
+          vistos.set(id, n + 1);
+          idsPorFila.set(String(p.excelRowNumber), n ? `${id}-${n}` : id);
+        }
+      }
+      function idEstableFila(rowNum) {
+        return idsPorFila.get(String(rowNum)) || `fila${rowNum}`;
+      }
+
       function getReclassKey(shiftKey, excelRowNumber) {
-        return `${shiftKey}__${excelRowNumber}`;
+        return `${shiftKey}__${idEstableFila(excelRowNumber)}`;
       }
 
       function rebuildParsedAndIndexedData() {
@@ -2355,6 +2582,8 @@
         const kwFall = parseKeywordList(state.config.keywords.fallecidos);
         const kwDomicilio = parseKeywordList(state.config.keywords.domicilio);
         const kwRevisar = parseKeywordList(state.config.keywords.revisar);
+        const reAbandono = palabrasCompletasRegex(parseKeywordList(state.config.keywords.abandonos));
+        const colsCierre = columnasParaAbandono();
 
         const parsedRows = [];
         const invalidCloseRows = [];
@@ -2417,10 +2646,18 @@
             ? kwRevisar.filter((kw) => normIndic.includes(kw))
             : [];
 
+          let motivoAbandono = '';
+          if (!isFall && !isTraslado && !isHosp) {
+            motivoAbandono = buscarAbandono(row, colsCierre, reAbandono);
+            // Con destino Domicilio solo cuenta si el cierre dice expresamente "interrumpida"
+            if (isDomicilio && !/interrump/.test(normalizeText(motivoAbandono))) motivoAbandono = '';
+          }
+
           let autoGroup = 'domicilio';
           if (isFall) autoGroup = 'fallecido';
           else if (isTraslado) autoGroup = 'traslado';
           else if (isHosp) autoGroup = 'hospitalizado';
+          else if (motivoAbandono) autoGroup = 'abandono';
           else if (matchedReviewKeywords.length > 0) autoGroup = 'revisar';
           else if (!isDomicilio) autoGroup = 'otros';
 
@@ -2430,6 +2667,7 @@
           if (isFall) categories.push('Fallecido');
           if (autoGroup === 'revisar') categories.push('Revisar (AU)');
           if (autoGroup === 'otros') categories.push('Otros (BD)');
+          if (autoGroup === 'abandono') categories.push('Abandono');
 
           const attnShiftMeta = attnRes.dt ? resolveShiftForTimestamp(attnRes.dt) : null;
           const closeShiftMeta = closeRes.dt ? resolveShiftForTimestamp(closeRes.dt) : null;
@@ -2461,6 +2699,7 @@
             isHosp,
             isFall,
             isDomicilio,
+            motivoAbandono,
             autoGroup,
             attnShiftMeta,
             closeShiftMeta,
@@ -2476,8 +2715,54 @@
         }
 
         state.parsedRows = parsedRows;
+        reconstruirIdsEstables(parsedRows);
         state.invalidCloseRows = invalidCloseRows;
         rebuildShiftBucketsFromParsedRows();
+      }
+
+      /* Un turno está completo si el archivo cubre su inicio y su término.
+       * La cobertura se deduce de las horas de ingreso (1ª categorización o 1ª atención):
+       * - un vacío de más de 12 h corta la cobertura (días no consecutivos o fechas mal digitadas);
+       * - los cierres se usan solo para el inicio, porque un paciente que ingresó ayer y se
+       *   cerró hoy no significa que el archivo traiga el turno de ayer;
+       * - no se usan para el término: un cierre tardío no significa que venga el turno siguiente. */
+      const TOLERANCIA_INGRESO_MS = 90 * 60000;
+      const TOLERANCIA_CIERRE_MS = 4 * 3600000;
+      const CORTE_COBERTURA_MS = 12 * 3600000;
+
+      function calcularTramosCobertura() {
+        const ingresos = [];
+        const cierres = [];
+        for (const p of state.parsedRows) {
+          const at = p.firstAttnDt ? p.firstAttnDt.getTime() : null;
+          let e = p.triageDt ? p.triageDt.getTime() : at;
+          if (at !== null && e !== null && Math.abs(at - e) > 86400000) e = at;
+          if (e !== null) ingresos.push(e);
+          if (p.closeDt) cierres.push(p.closeDt.getTime());
+        }
+        ingresos.sort((a, b) => a - b);
+        cierres.sort((a, b) => a - b);
+        const tramos = [];
+        for (const t of ingresos) {
+          const ult = tramos[tramos.length - 1];
+          if (!ult || t - ult.fin > CORTE_COBERTURA_MS) tramos.push({ inicio: t, fin: t });
+          else ult.fin = t;
+        }
+        for (const tr of tramos) {
+          const c = cierres.find((x) => x >= tr.inicio);
+          tr.primerCierre = c === undefined ? Infinity : c;
+        }
+        return tramos;
+      }
+
+      function esTurnoCompleto(sh, tramos) {
+        const ini = sh.start.getTime();
+        const fin = sh.end.getTime();
+        return tramos.some((t) =>
+          t.inicio <= ini + TOLERANCIA_INGRESO_MS &&
+          t.primerCierre <= ini + TOLERANCIA_CIERRE_MS &&
+          t.fin >= fin - TOLERANCIA_INGRESO_MS
+        );
       }
 
       // Recalcula instantáneamente buckets, reclasificaciones manuales y filtro de reingreso en mismo turno
@@ -2562,6 +2847,8 @@
             bucket.resolvedReviews.push({ ...p, chosenTarget: 'hospitalizado', chosenDestino: null });
           } else if (override === 'domicilio') {
             bucket.resolvedReviews.push({ ...p, chosenTarget: 'domicilio', chosenDestino: null });
+          } else if (override === 'abandono') {
+            bucket.abandonos.push({ ...p, reclassifiedFrom: p.autoGroup });
           } else if (override === 'otros') {
             bucket.otros.push({ ...p, reclassifiedFrom: p.autoGroup });
           } else {
@@ -2579,7 +2866,9 @@
               bucket.hospitalizados.push({ ...p, reclassifiedFrom: null });
             }
             if (!p.isTraslado && !p.isHosp) {
-              if (p.matchedReviewKeywords.length > 0) {
+              if (p.motivoAbandono) {
+                bucket.abandonos.push({ ...p, reclassifiedFrom: null });
+              } else if (p.matchedReviewKeywords.length > 0) {
                 bucket.revisar.push(p);
               } else if (!p.isDomicilio) {
                 bucket.otros.push({ ...p, reclassifiedFrom: null });
@@ -2638,6 +2927,7 @@
           bucket.fallecidos.sort(byCloseAsc);
           bucket.revisar.sort(byCloseAsc);
           bucket.otros.sort(byCloseAsc);
+          bucket.abandonos.sort(byCloseAsc);
           bucket.doctors = Object.values(bucket.doctorsMap).sort((a, b) => {
             const diff = (b.ingresos + b.altas) - (a.ingresos + a.altas);
             return diff !== 0 ? diff : a.displayName.localeCompare(b.displayName, 'es');
@@ -2651,8 +2941,23 @@
           .sort((a, b) => a.start.getTime() - b.start.getTime())
           .map((s) => s.key);
 
+        // Ocultar los turnos de los extremos que el archivo trae a medias
+        const tramos = calcularTramosCobertura();
+        for (const b of shiftMap.values()) b.incompleto = !esTurnoCompleto(b, tramos);
+        const incompletos = orderedShiftKeys.filter((k) => shiftMap.get(k).incompleto);
+        state.sinTurnosCompletos = orderedShiftKeys.length > 0 && incompletos.length === orderedShiftKeys.length;
+        state.incompleteShifts = incompletos.map((k) => shiftMap.get(k));
+        const mostrarTodos = state.mostrarIncompletos || state.sinTurnosCompletos;
+        if (!mostrarTodos) incompletos.forEach((k) => shiftMap.delete(k));
+
+        // El calendario resume solo los turnos visibles
+        daySummaryMap.clear();
+        for (const b of shiftMap.values()) {
+          touchDaySummary(b.dateIso, b.totalClosures, b.traslados.length + b.hospitalizados.length + b.fallecidos.length);
+        }
+
         state.shiftMap = shiftMap;
-        state.orderedShiftKeys = orderedShiftKeys;
+        state.orderedShiftKeys = orderedShiftKeys.filter((k) => shiftMap.has(k));
         state.daySummaryMap = daySummaryMap;
       }
 
@@ -2683,6 +2988,16 @@
         if (!dayShifts.some((s) => s.type === state.selectedShiftType)) {
           state.selectedShiftType = dayShifts[0].type;
         }
+        // Si el turno elegido no está visible, ir al más cercano que sí lo esté
+        const key = makeShiftKey(state.selectedDateIso, state.selectedShiftType);
+        if (state.orderedShiftKeys.length > 0 && !state.shiftMap.has(key)) {
+          const ref = buildShiftsForDate(state.selectedDateIso).find((s) => s.key === key).start.getTime();
+          const cerca = [...state.shiftMap.values()].sort((a, b) => Math.abs(a.start - ref) - Math.abs(b.start - ref))[0];
+          state.selectedDateIso = cerca.dateIso;
+          state.selectedShiftType = cerca.type;
+          state.calViewYear = cerca.start.getFullYear();
+          state.calViewMonth = cerca.start.getMonth();
+        }
       }
 
       function setSelectedShift(dateIso, shiftType, shouldRender = true) {
@@ -2701,26 +3016,15 @@
 
       function stepShiftChronologically(direction) {
         if (!state.selectedDateIso) return;
-        const dayShifts = buildShiftsForDate(state.selectedDateIso);
-        const curIdx = dayShifts.findIndex((s) => s.type === state.selectedShiftType);
-
-        if (direction > 0) {
-          if (curIdx >= 0 && curIdx < dayShifts.length - 1) {
-            setSelectedShift(state.selectedDateIso, dayShifts[curIdx + 1].type, true);
-          } else {
-            const nextIso = addDaysIso(state.selectedDateIso, 1);
-            const nextShifts = buildShiftsForDate(nextIso);
-            setSelectedShift(nextIso, nextShifts[0].type, true);
-          }
-        } else {
-          if (curIdx > 0) {
-            setSelectedShift(state.selectedDateIso, dayShifts[curIdx - 1].type, true);
-          } else {
-            const prevIso = addDaysIso(state.selectedDateIso, -1);
-            const prevShifts = buildShiftsForDate(prevIso);
-            setSelectedShift(prevIso, prevShifts[prevShifts.length - 1].type, true);
-          }
+        // Solo se navega entre turnos completos con datos
+        const idx = state.orderedShiftKeys.indexOf(makeShiftKey(state.selectedDateIso, state.selectedShiftType));
+        const destino = state.orderedShiftKeys[idx + (direction > 0 ? 1 : -1)];
+        if (idx < 0 || !destino) {
+          showToast(direction > 0 ? 'No hay más turnos completos después de este.' : 'No hay turnos completos antes de este.', 'info');
+          return;
         }
+        const [dIso, sType] = destino.split('|');
+        setSelectedShift(dIso, sType, true);
       }
 
       function getShiftBucketFor(dateIso, shiftType) {
@@ -2748,7 +3052,7 @@
       }
 
       function getConditionKey(shiftKey, section, rowNum) {
-        return `${shiftKey}__${section}__${rowNum}`;
+        return `${shiftKey}__${section}__${idEstableFila(rowNum)}`;
       }
 
       /* =========================================================================
@@ -2789,9 +3093,12 @@
 
       function renderSelectorBar() {
         if (!state.selectedDateIso) return;
+        ensureValidShiftTypeForSelectedDate();
         document.getElementById('calendarButtonLabel').textContent = formatShortCalendarBtn(state.selectedDateIso);
 
-        const dayShifts = buildShiftsForDate(state.selectedDateIso);
+        const delDia = buildShiftsForDate(state.selectedDateIso);
+        const visibles = delDia.filter((s) => state.shiftMap.has(s.key));
+        const dayShifts = visibles.length > 0 ? visibles : delDia;
         const tabsEl = document.getElementById('shiftTypeTabs');
         const holidayName = getHolidayName(state.selectedDateIso);
         const dow = fromIsoDate(state.selectedDateIso).getDay();
@@ -2811,7 +3118,7 @@
             : (hasEvents ? 'bg-amber-100 text-amber-900' : 'bg-slate-200/70 text-slate-500');
 
           const dayBadge = sh.type === 'continuo'
-            ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-amber-400 text-amber-950' : 'bg-rose-100 text-rose-800'}">${holidayName ? 'Feriado' : 'Domingo'}</span>`
+            ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-amber-400 text-amber-950' : 'bg-rose-100 text-rose-800'}">${holidayName ? 'Feriado' : (dow === 6 ? 'Sábado' : 'Domingo')}</span>`
             : '';
 
           return `
@@ -2824,6 +3131,7 @@
                 <span class="text-xs font-bold">${escapeHtml(sh.pillTitle)}</span>
                 <span class="text-[11px] font-medium ${isActive ? 'text-slate-200' : 'text-slate-500'}">${sh.timeRangeShort}</span>
                 ${dayBadge}
+                ${bucket.incompleto ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-900">Incompleto</span>' : ''}
               </div>
               <div class="mt-1 flex items-center gap-1.5">
                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${badgeClasses}">
@@ -2858,10 +3166,23 @@
 
         subbar.innerHTML = `
           <div class="flex flex-wrap items-center gap-2">${midnightNote} ${holidayPill}</div>
+          ${state.incompleteShifts.length > 0 ? `
+            <div class="basis-full order-last text-xs ${state.sinTurnosCompletos ? 'text-orange-900 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2' : 'text-slate-600'}">
+              ${state.sinTurnosCompletos
+                ? '<strong>El archivo no trae ningún turno completo.</strong> Se muestran los turnos parciales: los totales no representan el turno entero.'
+                : `${state.mostrarIncompletos ? 'Turnos incompletos a la vista' : 'Turnos incompletos ocultos'}: ${state.incompleteShifts.map((b) => `${formatDateCL(b.start).slice(0, 5)} ${b.type}`).join(', ')}.
+                   <button id="btnToggleIncompletos" type="button" class="font-semibold text-ssvq-700 underline underline-offset-2">${state.mostrarIncompletos ? 'Ocultar' : 'Mostrar'}</button>`}
+            </div>` : ''}
           <div class="text-[11px] text-slate-400">
-            Asignación clínica por <strong>Hora Alta (Col ${colIndexToLetter(state.config.columns.horaAlta)})</strong> · ${state.orderedShiftKeys.length} turnos con datos en archivo
+            Asignación clínica por <strong>Hora Alta (Col ${colIndexToLetter(state.config.columns.horaAlta)})</strong> · ${state.orderedShiftKeys.length} ${state.mostrarIncompletos || state.sinTurnosCompletos ? 'turnos con datos' : 'turnos completos'} en archivo
           </div>
         `;
+        const btnInc = document.getElementById('btnToggleIncompletos');
+        if (btnInc) btnInc.addEventListener('click', () => {
+          state.mostrarIncompletos = !state.mostrarIncompletos;
+          rebuildShiftBucketsFromParsedRows();
+          renderWorkspace();
+        });
       }
 
       // Renderizado del Calendario Mensual Interactivo
@@ -2915,9 +3236,9 @@
           } else if (dayInfo?.hasData) {
             btnClasses += 'bg-ssvq-50 hover:bg-ssvq-100 text-ssvq-900 border-ssvq-200/80';
           } else if (holidayName || dow === 0) {
-            btnClasses += 'bg-rose-50/40 hover:bg-rose-50 text-rose-700 border-transparent';
+            btnClasses += 'bg-white text-rose-300 border-transparent cursor-default';
           } else {
-            btnClasses += 'bg-white hover:bg-slate-100 text-slate-700 border-transparent';
+            btnClasses += 'bg-white text-slate-300 border-transparent cursor-default';
           }
 
           const dots = [];
@@ -2934,6 +3255,7 @@
             <button
               type="button"
               data-cal-iso="${iso}"
+              ${dayInfo?.hasData ? '' : 'disabled'}
               title="${escapeHtml(tooltipParts.join(' — '))}"
               class="${btnClasses}"
             >
@@ -2963,6 +3285,14 @@
 
       function closeCalendarPopover() {
         document.getElementById('calendarPopover').classList.add('hidden');
+      }
+
+      // Quién vio al paciente y quién cerró la atención con la hospitalización
+      function medicosHospitalizacion(p) {
+        const a = p.profPrimera;
+        const h = p.profAlta;
+        if (a && h && normalizeText(a) === normalizeText(h)) return `Atendió y hospitalizó: ${a}`;
+        return [a ? `Atendió: ${a}` : '', h ? `Hospitalizó: ${h}` : ''].filter(Boolean).join(' · ') || 'Médico no registrado';
       }
 
       // Renderizado del Acta Única del Turno Seleccionado
@@ -3020,6 +3350,7 @@
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeColor}">
                     ${escapeHtml(sh.label)} · ${formatTimeHM(sh.start)} → ${formatTimeHM(sh.end)}${sh.crossesMidnight ? ` del ${formatDateCL(sh.end)}` : ''}
                   </span>
+                  ${sh.incompleto ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-950 border border-orange-300">Turno incompleto en el archivo</span>' : ''}
                   ${sh.holidayName ? `
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
                       Feriado: ${escapeHtml(sh.holidayName)}
@@ -3103,6 +3434,10 @@
                   <span class="text-rose-900">Fallecidos:</span>
                   <strong class="text-rose-950">${sh.fallecidos.length}</strong>
                 </div>
+                <a href="#secAbandonos" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-50 border border-orange-200 text-xs">
+                  <span class="text-orange-900">Abandonos:</span>
+                  <strong class="text-orange-950">${sh.abandonos.length}</strong>
+                </a>
                 ${sh.revisar.length > 0 ? `
                   <a href="#secRevisar" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-xs transition-colors">
                     <span class="text-violet-900 font-medium">Revisar (AU):</span>
@@ -3325,6 +3660,7 @@
                           <td class="px-3 py-2">
                             <div class="font-semibold text-slate-900">${escapeHtml(p.fullName)}</div>
                             <div class="no-print text-[10px] text-slate-400">Cierre: ${formatDateTimeCL(p.closeDt)}</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(medicosHospitalizacion(p))}</div>
                             ${p.reclassifiedFrom ? `
                               <div class="no-print mt-1 flex items-center gap-1.5">
                                 <span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-900 text-[10px] font-bold">Reclasificado</span>
@@ -3422,6 +3758,52 @@
                   <p class="text-[11px] text-slate-400">
                     Al reclasificar un paciente como Traslado u Hospitalización se incorpora inmediatamente al acta y a las exportaciones.
                   </p>
+                </div>
+              </div>
+
+              <!-- ABANDONO / ATENCIÓN INTERRUMPIDA -->
+              <div id="secAbandonos" class="rounded-2xl border border-orange-200 overflow-hidden bg-white">
+                <div class="px-4 py-2.5 bg-orange-50 border-b border-orange-200 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-xs sm:text-sm font-bold text-orange-950 uppercase tracking-wide">Abandono / Atención interrumpida</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-950 border border-orange-300">${sh.abandonos.length}</span>
+                  </div>
+                  <span class="text-[11px] text-orange-900">Fuga, no espera atención o se retira</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th class="px-3 py-2.5 w-8 text-center">#</th>
+                        <th class="px-3 py-2.5 min-w-[155px]">Paciente</th>
+                        <th class="px-3 py-2.5 whitespace-nowrap">RUT</th>
+                        <th class="px-3 py-2.5 min-w-[165px]">Diagnóstico</th>
+                        <th class="px-3 py-2.5 min-w-[160px]">Tipo de cierre registrado</th>
+                        <th class="px-3 py-2.5 min-w-[130px]">Corregir</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${sh.abandonos.length === 0 ? `
+                        <tr><td colspan="6" class="px-4 py-5 text-center text-slate-500 italic">Sin abandonos registrados en este turno.</td></tr>
+                      ` : sh.abandonos.map((p, idx) => `
+                        <tr>
+                          <td class="px-3 py-2 text-center text-slate-400 font-medium">${idx + 1}</td>
+                          <td class="px-3 py-2">
+                            <div class="font-semibold text-slate-900">${escapeHtml(p.fullName)}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(p.edad)} · ${escapeHtml(p.sexo)} · Cierre: ${formatDateTimeCL(p.closeDt)}</div>
+                          </td>
+                          <td class="px-3 py-2 whitespace-nowrap font-mono text-[11px] text-slate-700">${escapeHtml(p.rut)}</td>
+                          <td class="px-3 py-2 text-slate-800">${escapeHtml(p.diagnostico)}</td>
+                          <td class="px-3 py-2 text-slate-800">${escapeHtml(p.motivoAbandono || 'Marcado a mano')}</td>
+                          <td class="px-3 py-2">
+                            ${p.reclassifiedFrom
+                              ? `<button type="button" data-undo-reclass="${p.excelRowNumber}" class="text-[11px] font-semibold text-slate-600 hover:text-rose-700 underline">↩ Deshacer</button>`
+                              : `<button type="button" data-reclass-row="${p.excelRowNumber}" data-reclass-target="otros" class="px-2 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-[11px]">No es abandono</button>`}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
@@ -3555,6 +3937,10 @@
                               <button type="button" data-reclass-row="${p.excelRowNumber}" data-reclass-target="domicilio" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold text-[11px] transition-colors">
                                 Domicilio
                               </button>
+                              <button type="button" data-reclass-row="${p.excelRowNumber}" data-reclass-target="abandono" class="px-2 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-950 border border-orange-300 font-semibold text-[11px] transition-colors">
+                                Abandono
+                              </button>
+                              ${p.reclassifiedFrom ? `<button type="button" data-undo-reclass="${p.excelRowNumber}" class="text-[11px] font-semibold text-slate-600 hover:text-rose-700 underline">↩ Deshacer</button>` : ''}
                               <select data-reclass-transfer-row="${p.excelRowNumber}" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-semibold text-[11px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
                                 <option value="">→ Traslado / Derivación...</option>
                                 ${DERIVATION_OPTIONS.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('')}
@@ -3570,10 +3956,10 @@
                   </table>
                 </div>
 
-                ${sh.resolvedReviews.filter((r) => r.autoGroup === 'otros').length > 0 ? `
+                ${sh.resolvedReviews.filter((r) => ['otros', 'abandono'].includes(r.autoGroup)).length > 0 ? `
                   <div class="border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-700 flex flex-wrap items-center gap-2">
                     <span class="font-bold">Reclasificados desde Otros:</span>
-                    ${sh.resolvedReviews.filter((r) => r.autoGroup === 'otros').map((r) => {
+                    ${sh.resolvedReviews.filter((r) => ['otros', 'abandono'].includes(r.autoGroup)).map((r) => {
                       const lbl = r.chosenTarget === 'domicilio'
                         ? 'Domicilio'
                         : r.chosenTarget === 'traslado'
@@ -3694,7 +4080,7 @@
             renderSelectorBar();
             renderActiveShiftActa();
             renderDrawerList();
-            const targetLabel = target === 'domicilio' ? 'Alta a Domicilio' : target === 'traslado' ? 'Traslados' : 'Hospitalizados';
+            const targetLabel = target === 'domicilio' ? 'Alta a Domicilio' : target === 'traslado' ? 'Traslados' : target === 'abandono' ? 'Abandono' : target === 'otros' ? 'Otros' : 'Hospitalizados';
             showToast(`Paciente reacomodado en ${targetLabel}.`, 'success');
           });
         });
@@ -3748,7 +4134,7 @@
 
         document.getElementById('btnPrintCurrentShift').addEventListener('click', () => {
           document.getElementById('printTimestamp').textContent = `Emitido: ${formatDateTimeCL(new Date())}`;
-          window.print();
+          imprimirActa(sh);
         });
 
         // Dropdown Exportar todo el archivo
@@ -3797,7 +4183,7 @@
           ? allBuckets.filter((b) => b.traslados.length + b.hospitalizados.length + b.fallecidos.length > 0)
           : allBuckets;
 
-        subtitle.textContent = `${allBuckets.length} turnos con datos en el archivo`;
+        subtitle.textContent = `${allBuckets.length} ${state.mostrarIncompletos || state.sinTurnosCompletos ? 'turnos con datos' : 'turnos completos'} en el archivo`;
         shownCount.textContent = `${filtered.length} mostrados`;
 
         if (filtered.length === 0) {
@@ -3814,6 +4200,7 @@
           if (b.traslados.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 font-bold">${b.traslados.length} Trasl</span>`);
           if (b.hospitalizados.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-950 font-bold">${b.hospitalizados.length} Hosp</span>`);
           if (b.fallecidos.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-950 font-bold">${b.fallecidos.length} Fall</span>`);
+          if (b.abandonos.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-950 font-bold">${b.abandonos.length} Aband</span>`);
           if (b.revisar.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-950 font-bold">${b.revisar.length} Rev</span>`);
           if (b.otros.length) badges.push(`<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">${b.otros.length} Otros</span>`);
           if (badges.length === 0) badges.push(`<span class="text-slate-400">Sin eventos críticos</span>`);
@@ -3905,6 +4292,7 @@
         document.getElementById('kwHospitalizadosExclude').value = state.config.keywords.hospitalizadosExclude;
         document.getElementById('kwFallecidos').value = state.config.keywords.fallecidos;
         document.getElementById('kwDomicilio').value = state.config.keywords.domicilio;
+        document.getElementById('kwAbandonos').value = state.config.keywords.abandonos;
         document.getElementById('kwRevisar').value = state.config.keywords.revisar;
 
         const grid = document.getElementById('columnMappingGrid');
@@ -4014,6 +4402,9 @@
         const year = document.getElementById('holidayYearSelect').value;
         const container = document.getElementById('holidayListContainer');
         document.getElementById('chkSatHoliday12h').checked = Boolean(state.config.saturdayHolidaySplit12h);
+        document.querySelectorAll('input[name="satMode"]').forEach((r) => { r.checked = r.value === state.config.saturdayMode; });
+        document.getElementById('sat24Until').value = state.config.saturday24hUntil || '';
+        renderHolidayDayStatus();
 
         const entries = Object.entries(state.holidays)
           .filter(([iso]) => iso.startsWith(`${year}-`))
@@ -4051,6 +4442,32 @@
         });
       }
 
+      // Estado del día elegido y qué turnos resultan
+      function renderHolidayDayStatus() {
+        const iso = document.getElementById('newHolidayDate').value;
+        const btn = document.getElementById('btnToggleHoliday');
+        const txt = document.getElementById('holidayDayStatus');
+        const nombre = document.getElementById('newHolidayName');
+        const feriado = iso ? getHolidayName(iso) : null;
+        btn.disabled = !iso;
+        btn.style.opacity = iso ? '' : '.5';
+        btn.textContent = feriado ? 'Quitar feriado' : 'Marcar como feriado';
+        nombre.disabled = Boolean(feriado);
+        if (!iso) { txt.textContent = 'Elige un día para ver si está marcado como feriado.'; return; }
+        const turnos = buildShiftsForDate(iso).map((t) => `${t.pillTitle} ${t.timeRangeShort}`).join(' y ');
+        txt.textContent = `${formatLongDateEs(iso)}: ${feriado ? `feriado (${feriado})` : 'no es feriado'}. Turnos: ${turnos}.`;
+      }
+
+      function mostrarAnioFeriados(yr) {
+        const sel = document.getElementById('holidayYearSelect');
+        if (!Array.from(sel.options).some((o) => o.value === yr)) {
+          const opt = document.createElement('option');
+          opt.value = yr; opt.textContent = yr;
+          sel.appendChild(opt);
+        }
+        sel.value = yr;
+      }
+
       function onHolidaysChanged() {
         renderHolidayList();
         if (state.rawMatrix.length > 0) {
@@ -4061,6 +4478,10 @@
       }
 
       function openHolidaysModal() {
+        if (state.fileName && state.selectedDateIso) {
+          document.getElementById('newHolidayDate').value = state.selectedDateIso;
+          mostrarAnioFeriados(state.selectedDateIso.slice(0, 4));
+        }
         renderHolidayList();
         document.getElementById('holidaysModal').classList.remove('hidden');
       }
@@ -4126,6 +4547,10 @@
         }
         lines.push('');
 
+        lines.push(`Atenciones: ${sh.totalClosures} | Abandonos: ${sh.abandonos.length}`);
+        if (sh.incompleto) lines.push('ATENCIÓN: turno incompleto en el archivo de origen.');
+        lines.push('');
+
         lines.push(`--- 1. TRASLADOS (${sh.traslados.length}) ---`);
         if (sh.traslados.length === 0) {
           lines.push('Sin traslados registrados en este turno.');
@@ -4143,7 +4568,7 @@
         } else {
           sh.hospitalizados.forEach((p, i) => {
             const cond = state.edits.conditions[getConditionKey(sh.key, 'hospitalizados', p.excelRowNumber)] || '';
-            lines.push(`${i + 1}. ${p.fullName} | RUT: ${p.rut} | Edad: ${p.edad} | Sexo: ${p.sexo} | Dx: ${p.diagnostico} | Condición: ${cond || '___'}`);
+            lines.push(`${i + 1}. ${p.fullName} | RUT: ${p.rut} | Edad: ${p.edad} | Sexo: ${p.sexo} | Dx: ${p.diagnostico} | Condición: ${cond || '___'} | ${medicosHospitalizacion(p)}`);
           });
         }
         lines.push('');
@@ -4162,6 +4587,45 @@
         lines.push(ed.observaciones.trim() || 'Sin observaciones.');
         lines.push('');
         return lines.join('\n');
+      }
+
+      let descargasClaude = null;
+      try {
+        if (window.claude && typeof window.claude.use === 'function') {
+          window.claude.use('downloads').then((d) => { descargasClaude = d; }).catch(() => {});
+        }
+      } catch (e) {}
+
+      // Devuelve true si se guardó y false si la persona canceló
+      async function guardarArchivo(blob, nombre) {
+        if (descargasClaude) {
+          try { await descargasClaude.save({ filename: nombre, data: blob }); return true; } catch (e) {
+            if (e && /cancel|declin|denied|abort/i.test(String(e.code || e.name || e.message))) return false;
+          }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nombre;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        return true;
+      }
+
+      // Dentro de Claude el navegador bloquea window.print(): se descarga una copia
+      // lista para imprimir. Fuera de Claude imprime directamente, como siempre.
+      function imprimirActa(sh) {
+        if (!(window.claude && typeof window.claude.use === 'function')) { window.print(); return; }
+        const copia = document.getElementById('activeShiftView').cloneNode(true);
+        copia.classList.remove('hidden');
+        copia.querySelectorAll('.no-print, script').forEach((el) => el.remove());
+        const estilos = Array.from(document.querySelectorAll('style')).map((s) => s.textContent).join('\n').replace(/<\/style/gi, '');
+        const html = `<!DOCTYPE html><html lang="es-CL"><head><meta charset="UTF-8"><title>Libro de Urgencias ${sh.dateIso}</title><style>${estilos}\nbody{background:#fff;padding:16px}.print-only{display:block!important}</style></head><body>${copia.outerHTML}<script>window.onload=function(){window.print()}<\/script></body></html>`;
+        guardarArchivo(new Blob([html], { type: 'text/html' }), `Libro_Urgencias_HJRP_${sh.dateIso}_${sh.type}_imprimir.html`).then((ok) => {
+          if (ok === false) showToast('Descarga cancelada.', 'info');
+          else showToast('Abre el archivo descargado: se imprimirá solo.', 'success', 7000);
+        });
       }
 
       function exportShiftsToWord(shiftsList, fileName) {
@@ -4198,7 +4662,7 @@
                 return `
                   <tr>
                     <td style="text-align:center;">${i + 1}</td>
-                    <td><strong>${escapeHtml(p.fullName)}</strong></td>
+                    <td><strong>${escapeHtml(p.fullName)}</strong><br><span style="font-size:7pt;color:#475569;">${escapeHtml(medicosHospitalizacion(p))}</span></td>
                     <td>${escapeHtml(p.rut)}</td>
                     <td style="text-align:center;">${escapeHtml(p.edad)}</td>
                     <td style="text-align:center;">${escapeHtml(p.sexo)}</td>
@@ -4249,6 +4713,8 @@
                   <td><strong>Médico(s) de Apoyo:</strong> ${escapeHtml(ed.apoyo.trim()) || 'REVISAR / _______________________'}</td>
                 </tr>
               </table>
+
+              <p style="font-size:9pt;"><strong>Atenciones del turno:</strong> ${sh.totalClosures} · <strong>Abandonos:</strong> ${sh.abandonos.length}${sh.incompleto ? ' · <strong>Turno incompleto en el archivo de origen</strong>' : ''}</p>
 
               <h3>1. Traslados (${sh.traslados.length})</h3>
               <table class="data-table">
@@ -4336,15 +4802,11 @@
         `;
 
         const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName || 'Libro_Urgencias_HJRP.doc';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Documento Word (${shiftsList.length} ${shiftsList.length === 1 ? 'turno' : 'turnos'}) descargado.`, 'success');
+        // guardarArchivo : descarga normal o permiso de descarga de Claude
+        guardarArchivo(blob, fileName || 'Libro_Urgencias_HJRP.doc').then((ok) => {
+          if (ok === false) showToast('Descarga cancelada.', 'info');
+          else showToast(`Documento Word (${shiftsList.length} ${shiftsList.length === 1 ? 'turno' : 'turnos'}) descargado.`, 'success');
+        });
       }
 
       /* =========================================================================
@@ -4433,6 +4895,11 @@
         document.getElementById('calDirectDateInput').addEventListener('change', (e) => {
           const iso = e.target.value;
           if (!iso) return;
+          if (state.orderedShiftKeys.length > 0 && !state.daySummaryMap.has(iso)) {
+            showToast('El archivo no trae turnos completos que comiencen ese día.', 'info');
+            e.target.value = state.selectedDateIso;
+            return;
+          }
           const dayShifts = buildShiftsForDate(iso);
           const pref = dayShifts.find((s) => state.shiftMap.has(s.key)) || dayShifts[0];
           setSelectedShift(iso, pref.type, true);
@@ -4504,7 +4971,9 @@
         });
 
         document.getElementById('btnResetConfig').addEventListener('click', () => {
-          state.config = deepClone(DEFAULT_CONFIG);
+          // Restaurar el mapeo no toca la configuración de los sábados
+          const { saturdayMode, saturday24hUntil, saturdayHolidaySplit12h } = state.config;
+          state.config = { ...deepClone(DEFAULT_CONFIG), saturdayMode, saturday24hUntil, saturdayHolidaySplit12h };
           saveConfig();
           if (state.workbook) {
             loadActiveSheet({ autoDetectHeader: true, autoDetectCols: true, preferredShiftKey: null, checkAutoOpenMapping: false });
@@ -4530,6 +4999,7 @@
         bindKw('kwHospitalizadosExclude', 'hospitalizadosExclude');
         bindKw('kwFallecidos', 'fallecidos');
         bindKw('kwDomicilio', 'domicilio');
+        bindKw('kwAbandonos', 'abandonos');
         bindKw('kwRevisar', 'revisar');
 
         // Modal Feriados CL
@@ -4548,31 +5018,50 @@
 
         document.getElementById('holidayYearSelect').addEventListener('change', renderHolidayList);
 
-        document.getElementById('btnAddHoliday').addEventListener('click', () => {
-          const dateVal = document.getElementById('newHolidayDate').value;
-          const nameVal = cleanStr(document.getElementById('newHolidayName').value) || 'Feriado personalizado';
-          if (!dateVal) { showToast('Selecciona una fecha para el feriado.', 'warning'); return; }
-          state.holidays[dateVal] = nameVal;
-          saveHolidays();
-          const yr = dateVal.slice(0, 4);
-          const sel = document.getElementById('holidayYearSelect');
-          if (!Array.from(sel.options).some((o) => o.value === yr)) {
-            const opt = document.createElement('option');
-            opt.value = yr; opt.textContent = yr;
-            sel.appendChild(opt);
+        document.getElementById('newHolidayDate').addEventListener('change', (e) => {
+          if (e.target.value) mostrarAnioFeriados(e.target.value.slice(0, 4));
+          renderHolidayList();
+        });
+
+        document.getElementById('btnToggleHoliday').addEventListener('click', () => {
+          const iso = document.getElementById('newHolidayDate').value;
+          if (!iso) return;
+          const nombre = document.getElementById('newHolidayName');
+          const fecha = formatDateCL(fromIsoDate(iso));
+          if (isHoliday(iso)) {
+            delete state.holidays[iso];
+            showToast(`${fecha} ya no es feriado.`, 'info');
+          } else {
+            state.holidays[iso] = cleanStr(nombre.value) || 'Feriado agregado a mano';
+            showToast(`${fecha} marcado como feriado.`, 'success');
           }
-          sel.value = yr;
-          document.getElementById('newHolidayDate').value = '';
-          document.getElementById('newHolidayName').value = '';
+          nombre.value = '';
+          saveHolidays();
           onHolidaysChanged();
-          showToast(`Feriado ${dateVal} agregado.`, 'success');
+        });
+
+        const aplicarSabados = () => { saveConfig(); onHolidaysChanged(); };
+        document.querySelectorAll('input[name="satMode"]').forEach((r) => {
+          r.addEventListener('change', () => {
+            state.config.saturdayMode = r.value;
+            aplicarSabados();
+            if (r.value === '24h_hasta' && !state.config.saturday24hUntil) {
+              showToast('Elige la fecha hasta la que los sábados eran de 24 h.', 'info');
+              document.getElementById('sat24Until').focus();
+            }
+          });
+        });
+        document.getElementById('sat24Until').addEventListener('change', (e) => {
+          state.config.saturday24hUntil = e.target.value;
+          if (e.target.value) state.config.saturdayMode = '24h_hasta';
+          aplicarSabados();
         });
 
         document.getElementById('btnResetHolidays').addEventListener('click', () => {
           state.holidays = { ...DEFAULT_CHILE_HOLIDAYS };
           saveHolidays();
           onHolidaysChanged();
-          showToast('Calendario oficial de Chile 2024–2028 restaurado.', 'info');
+          showToast('Calendario oficial de Chile 2018–2028 restaurado.', 'info');
         });
 
         // Modal Filas sin Hora Alta
